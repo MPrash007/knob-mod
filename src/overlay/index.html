@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self'; script-src 'self'; img-src data:"
+    />
+    <title>Knob</title>
+    <link rel="stylesheet" href="overlay.css" />
+  </head>
+  <body>
+    <div id="root" class="root" hidden>
+      <div class="glass">
+        <img id="plate" class="plate" alt="" hidden />
+        <div class="tint"></div>
+      </div>
+      <div id="ring" class="ring"></div>
+    </div>
+    <script src="overlay.js"></script>
+  </body>
+</html>

@@ -1,0 +1,67 @@
+{
+  "debounceMs": 110,
+  "idleMs": 1500,
+  "invert": false,
+  "pressWhenClosed": "open",
+  "items": [
+    {
+      "label": "WhatsApp",
+      "icon": "chat",
+      "launch": {
+        "kind": "shell",
+        "target": "whatsapp:",
+        "fallback": "https://web.whatsapp.com"
+      }
+    },
+    {
+      "label": "Chrome",
+      "icon": "language",
+      "launch": {
+        "kind": "exe",
+        "candidates": [
+          "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe",
+          "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe",
+          "%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe"
+        ],
+        "fallback": "https://www.google.com"
+      }
+    },
+    {
+      "label": "VS Code",
+      "icon": "code",
+      "launch": {
+        "kind": "exe",
+        "candidates": [
+          "%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\Code.exe",
+          "%ProgramFiles%\\Microsoft VS Code\\Code.exe"
+        ]
+      }
+    },
+    {
+      "label": "Explorer",
+      "icon": "folder",
+      "launch": {
+        "kind": "exe",
+        "candidates": ["%SystemRoot%\\explorer.exe"],
+        "args": ["%USERPROFILE%"]
+      }
+    },
+    {
+      "label": "Terminal",
+      "icon": "terminal",
+      "launch": {
+        "kind": "shell",
+        "target": "wt",
+        "fallback": "powershell"
+      }
+    },
+    {
+      "label": "Camera",
+      "icon": "camera",
+      "launch": {
+        "kind": "shell",
+        "target": "microsoft.windows.camera:"
+      }
+    }
+  ]
+}

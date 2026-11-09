@@ -1,0 +1,171 @@
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+}
+
+.root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity var(--anim, 160ms) ease, transform var(--anim-scale, 180ms) ease;
+}
+
+.root.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.glass {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent calc(var(--hole, 160px) / 2), #000 calc(var(--hole, 160px) / 2 + 1.2px));
+  mask-image: radial-gradient(circle at 50% 50%, transparent calc(var(--hole, 160px) / 2), #000 calc(var(--hole, 160px) / 2 + 1.2px));
+}
+
+/* Thin light edges on the outer and inner circle of the ring */
+.root::before,
+.root::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.root::before {
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  margin: calc(-50% + 2px) 0 0 calc(-50% + 2px);
+  border-color: rgba(255, 255, 255, 0.72);
+}
+
+.root::after {
+  width: var(--hole, 160px);
+  height: var(--hole, 160px);
+  margin: calc(var(--hole, 160px) / -2) 0 0 calc(var(--hole, 160px) / -2);
+}
+
+.tint {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 28% 14%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 48%),
+    radial-gradient(circle at 80% 92%, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0) 55%),
+    rgba(255, 255, 255, var(--tint-alpha, 0.12));
+  pointer-events: none;
+}
+
+.root.theme-smoke .tint {
+  background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0) 46%), rgba(18, 19, 22, 0.62);
+}
+
+.root.theme-clear .tint {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.root.theme-tinted .tint {
+  background:
+    radial-gradient(circle at 30% 18%, rgba(255, 255, 255, 0.28), rgba(76, 139, 245, 0) 50%),
+    rgba(76, 139, 245, var(--tint-alpha, 0.28));
+}
+
+.ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+
+.item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--icon, 44px);
+  height: var(--icon, 44px);
+  transform: translate(-50%, -50%);
+  transition: transform 140ms ease;
+}
+
+.item img,
+.glyph {
+  width: var(--icon, 44px);
+  height: var(--icon, 44px);
+  border-radius: var(--icon-radius, 12px);
+  display: block;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+}
+
+.glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.glyph svg {
+  width: 26px;
+  height: 26px;
+  stroke: white;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glyph.chat { background: #25d366; }
+.glyph.language { background: linear-gradient(135deg, #4c8bf5, #34a853 45%, #fbbc05 70%, #ea4335); }
+.glyph.code { background: #0078d4; }
+.glyph.folder { background: #e8b84a; color: #5a3b00; }
+.glyph.folder svg { stroke: #5a3b00; }
+.glyph.terminal { background: #1c1c1e; }
+.glyph.camera { background: #5b8def; }
+
+.dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.55);
+  z-index: 2;
+}
+
+.item.sel {
+  transform: translate(-50%, -50%) scale(1.06);
+  z-index: 3;
+}
+
+.item.sel img,
+.item.sel .glyph {
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85), 0 6px 14px rgba(0, 0, 0, 0.28);
+}
+
+.dot.sel {
+  background: white;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .item {
+    transition: none;
+  }
+}

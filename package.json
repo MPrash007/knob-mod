@@ -1,0 +1,23 @@
+{
+  "name": "knob-mod",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Borrow a keyboard volume knob for an app launcher while this app is running. Closing it restores normal volume.",
+  "main": "src/main/index.js",
+  "scripts": {
+    "start": "node scripts/build-ui.mjs && electron .",
+    "ui": "vite",
+    "ui:build": "node scripts/build-ui.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "koffi": "^3.3.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^45.2.3",
+    "vite": "^8.3.6"
+  }
+}
