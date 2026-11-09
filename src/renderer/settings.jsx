@@ -539,9 +539,9 @@ function App() {
                 onPreview={() => window.studio.testDial()}
               />
             )}
-            {page === "behavior" && <BehaviorPage settings={settings} save={save} />}
+            {page === "behavior" && <BehaviorPage settings={settings} save={save} mac={status.platform === "darwin"} />}
             {page === "knob" && <KnobPage settings={settings} status={status} save={save} onTest={() => window.studio.testDial()} />}
-            {page === "about" && <AboutPage />}
+            {page === "about" && <AboutPage mac={status.platform === "darwin"} />}
             {page === "profiles" && (
               <ProfilesPage settings={settings} save={save} activate={activate} images={images} />
             )}
@@ -991,7 +991,7 @@ function AppearancePage({ settings, images, save, onPreview }) {
   );
 }
 
-function BehaviorPage({ settings, save }) {
+function BehaviorPage({ settings, save, mac }) {
   const idleLabel = `${(settings.idleMs / 1000).toFixed(1)} s`;
   const speed = settings.animationMs < 100 ? "Fast" : settings.animationMs < 220 ? "Normal" : "Slow";
   return (
@@ -1038,8 +1038,8 @@ function BehaviorPage({ settings, save }) {
         </div>
       </div>
       <div className="cd" style={{ marginTop: 14, paddingTop: 6, paddingBottom: 6 }}>
-        <SettingRow title="Start with Windows">
-          <Switch label="Start with Windows" on={settings.startWithWindows} onChange={(startWithWindows) => save({ ...settings, startWithWindows })} />
+        <SettingRow title={mac ? "Start at login" : "Start with Windows"}>
+          <Switch label={mac ? "Start at login" : "Start with Windows"} on={settings.startWithWindows} onChange={(startWithWindows) => save({ ...settings, startWithWindows })} />
         </SettingRow>
         <SettingRow title="Show tray icon">
           <Switch label="Show tray icon" on={settings.showTray} onChange={(showTray) => save({ ...settings, showTray })} />
@@ -1082,7 +1082,7 @@ function KnobPage({ settings, status, save, onTest }) {
           <span className="needle" style={{ transform: `translateY(-14px) rotate(${right}deg)` }} />
         </div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontWeight: 600, fontSize: 15 }}>Kreo Hive 75 V2</div>
+          <div style={{ fontWeight: 600, fontSize: 15 }}>{status.platform === "darwin" ? "Volume knob" : "Kreo Hive 75 V2"}</div>
           <div className="muted" style={{ marginTop: 4 }}>
             Sending volume keys. Nothing is written to the keyboard.
           </div>
@@ -1149,7 +1149,7 @@ function KnobRow({ label, hint, value, options, onChange, last }) {
   );
 }
 
-function AboutPage() {
+function AboutPage({ mac }) {
   return (
     <>
       <PageHead title="About" sub="The knob stays a volume dial until this app is running." />
@@ -1160,7 +1160,9 @@ function AboutPage() {
           While Knob Mod is open, pressing the knob shows the dial and turning it highlights an app. Closing or quitting the app gives the knob back. Nothing is written to the keyboard, so it still changes volume on another computer.
         </p>
         <p style={{ margin: "12px 0", lineHeight: 1.5 }}>
-          The ring icon sits in the hidden tray icons next to the clock. Choose Configure there to open this window. If the tray is hidden, press Ctrl Alt K.
+          {mac
+            ? "The ring icon sits in the menu bar. Choose Configure there to open this window. If it is hidden, press Command Option K. The first launch asks for Accessibility permission."
+            : "The ring icon sits in the hidden tray icons next to the clock. Choose Configure there to open this window. If the tray is hidden, press Ctrl Alt K."}
         </p>
         <div style={{ display: "flex", gap: 8 }}>
           <button className="bt" onClick={() => window.studio.openPath("menu")}>

@@ -9,9 +9,21 @@ function nodeBinary() {
 }
 
 function startHookProcess(onEvent, log = () => {}) {
-  const child = spawn(nodeBinary(), [path.join(__dirname, "hook-host.js")], {
+  const script = path.join(__dirname, "hook-host.js");
+  const packed = script.includes("app.asar");
+  const hookScript = packed ? script.replace("app.asar", "app.asar.unpacked") : script;
+  const env = { ...process.env };
+  let command = nodeBinary();
+  const args = [hookScript];
+  if (packed) {
+    command = process.execPath;
+    env.ELECTRON_RUN_AS_NODE = "1";
+    env.NODE_PATH = path.join(path.dirname(hookScript), "../../node_modules");
+  }
+  const child = spawn(command, args, {
     stdio: ["pipe", "pipe", "pipe"],
     windowsHide: true,
+    env,
   });
   let buffer = "";
   let dead = false;

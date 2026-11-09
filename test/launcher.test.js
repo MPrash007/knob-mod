@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { pickExecutable, planLaunch, resolveShortcut } = require("../src/main/launcher");
+const { pickExecutable, planLaunch, resolveShortcut, launchItem } = require("../src/main/launcher");
 
 test("expands environment variables and picks the first installed executable", () => {
   const picked = pickExecutable(
@@ -28,6 +28,23 @@ test("a desktop shortcut resolves to the app it points at", () => {
     spawnSync: () => ({ stdout: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\n" }),
   });
   assert.equal(resolved, "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe");
+});
+
+test("mac launch opens the app bundle and does not use the Windows launcher", () => {
+  const calls = [];
+  const plan = launchItem(
+    { label: "Safari", launch: { kind: "app", candidates: ["/Applications/Safari.app"] } },
+    {
+      platform: "darwin",
+      exists: () => true,
+      spawn: (cmd, args) => {
+        calls.push([cmd, args]);
+        return { unref() {} };
+      },
+    },
+  );
+  assert.equal(plan.type, "app");
+  assert.deepEqual(calls, [["open", ["/Applications/Safari.app"]]]);
 });
 
 test("reports a missing app instead of launching a guess", () => {

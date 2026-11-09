@@ -148,7 +148,10 @@ function setEscapeHotkey(open) {
 }
 
 function guardExe() {
-  const exe = path.join(__dirname, "../../bin/volume-guard.exe");
+  const bundled = path.join(__dirname, "../../bin/volume-guard.exe");
+  const exe = __dirname.includes("app.asar")
+    ? path.join(process.env.APPDATA || path.dirname(process.execPath), "knob-mod", "volume-guard.exe")
+    : bundled;
   if (fs.existsSync(exe)) return exe;
   const csc = "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe";
   if (!fs.existsSync(csc)) return null;

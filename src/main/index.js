@@ -3,7 +3,7 @@ const { spawn } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 const { createController } = require("./controller");
-const { startHookProcess } = require("./hook");
+const { startPlatformHook } = require("./hook-start");
 const { makeIcon } = require("./icon");
 const { launchItem, pickExecutable, protocolRegistered, resolveShortcut } = require("./launcher");
 const { loadMenu, saveMenu, updateSettings } = require("./store");
@@ -80,6 +80,7 @@ function armIdle() {
 }
 
 function iconFile(item) {
+  if (process.platform === "darwin") return require("./launcher-mac").iconFile(item);
   const launch = item.launch || {};
   if (launch.kind === "exe") {
     const file = pickExecutable(launch.candidates);
@@ -139,6 +140,7 @@ async function refreshIcons() {
 }
 
 async function describeApp(file) {
+  if (process.platform === "darwin") return require("./launcher-mac").describeApp(file, fileIcon);
   const lower = String(file).toLowerCase();
   const resolved = lower.endsWith(".lnk") ? resolveShortcut(file) : file;
   const executable = resolved && fs.existsSync(resolved) && resolved.toLowerCase().endsWith(".exe") ? resolved : null;
@@ -350,7 +352,7 @@ function handlePress(now) {
 
 function installHook() {
   hook?.uninstall();
-  hook = startHookProcess(onHookEvent, log);
+  hook = startPlatformHook(onHookEvent, log);
 }
 
 function setPaused(next) {
@@ -573,6 +575,7 @@ function snapshot() {
       frontApp,
       misses: shortcutMisses,
       gameHold,
+      platform: process.platform,
     },
   };
 }

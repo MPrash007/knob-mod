@@ -17,12 +17,18 @@ function createStudio(api) {
     ipcMain.handle("studio:pick-exe", async () => {
       const result = await dialog.showOpenDialog(parent(), {
         title: "Choose an app",
-        defaultPath: app.getPath("desktop"),
-        filters: [
-          { name: "Applications", extensions: ["lnk", "exe"] },
-          { name: "All files", extensions: ["*"] },
-        ],
-        properties: ["openFile"],
+        defaultPath: process.platform === "darwin" ? "/Applications" : app.getPath("desktop"),
+        filters:
+          process.platform === "darwin"
+            ? [
+                { name: "Applications", extensions: ["app"] },
+                { name: "All files", extensions: ["*"] },
+              ]
+            : [
+                { name: "Applications", extensions: ["lnk", "exe"] },
+                { name: "All files", extensions: ["*"] },
+              ],
+        properties: process.platform === "darwin" ? ["openFile", "openDirectory"] : ["openFile"],
       });
       if (result.canceled || !result.filePaths[0]) return null;
       return api.describeApp(result.filePaths[0]);

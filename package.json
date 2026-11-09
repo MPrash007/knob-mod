@@ -3,11 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "description": "Borrow a keyboard volume knob for an app launcher while this app is running. Closing it restores normal volume.",
+  "author": "MPrash007",
   "main": "src/main/index.js",
   "scripts": {
     "start": "node scripts/build-ui.mjs && electron .",
     "ui": "vite",
     "ui:build": "node scripts/build-ui.mjs",
+    "dist": "node scripts/build-ui.mjs && electron-builder --win nsis",
     "test": "node --test"
   },
   "dependencies": {
@@ -18,6 +20,39 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.0",
     "electron": "^45.2.3",
+    "electron-builder": "^26.18.0",
     "vite": "^8.3.6"
+  },
+  "build": {
+    "appId": "com.knobmod.app",
+    "productName": "Knob Mod",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "dist/renderer/**/*",
+      "default-menu.json",
+      "package.json",
+      "node_modules/koffi/**/*",
+      "node_modules/@koromix/**/*"
+    ],
+    "asarUnpack": [
+      "src/main/**/*",
+      "node_modules/koffi/**/*",
+      "node_modules/@koromix/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "shortcutName": "Knob Mod"
+    }
   }
 }
