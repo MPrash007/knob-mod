@@ -1,4 +1,5 @@
 const { app, BrowserWindow, Menu, Notification, Tray, globalShortcut, nativeImage, screen, shell } = require("electron");
+const { autoUpdater } = require("electron-updater");
 const { spawn } = require("child_process");
 const fs = require("fs");
 const path = require("path");
@@ -38,6 +39,7 @@ let quitting = false;
 let pressTimer = null;
 let pressAt = 0;
 let tickNonce = 0;
+let updateReady = false;
 
 function log(message) {
   const line = `[${new Date().toISOString()}] ${message}`;
@@ -387,6 +389,9 @@ function rebuildTray() {
   tray.setContextMenu(
     Menu.buildFromTemplate([
       { label: "Configure", click: () => openStudio() },
+      ...(updateReady
+        ? [{ label: "Restart to update", click: () => { quitting = true; autoUpdater.quitAndInstall(); } }]
+        : []),
       { type: "separator" },
       { label: paused ? "Paused" : "Running", enabled: false },
       {
@@ -690,6 +695,24 @@ function onFront(message) {
   pushStatus();
 }
 
+function setupUpdates() {
+  if (!app.isPackaged) return;
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on("update-available", () => {
+    log("update available");
+    notify("A newer Knob mod is downloading.");
+  });
+  autoUpdater.on("update-downloaded", () => {
+    updateReady = true;
+    log("update downloaded");
+    notify("Update ready. Quit Knob mod, or choose Restart to update in the tray menu.");
+    rebuildTray();
+  });
+  autoUpdater.on("error", (error) => log(`update failed: ${error.message}`));
+  autoUpdater.checkForUpdates().catch((error) => log(`update check failed: ${error.message}`));
+}
+
 app.setAppUserModelId("com.knobmod.app");
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
@@ -717,6 +740,7 @@ if (!gotLock) {
     overlay.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
     installHook();
     if (openWhenReady) studio.open();
+    setupUpdates();
     notify("Knob mod is running. Right-click the ring icon beside the clock and choose Configure.");
     log(`menu file ${menuFile}`);
   });

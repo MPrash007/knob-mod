@@ -1,6 +1,6 @@
 {
   "name": "knob-mod",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Borrow a keyboard volume knob for an app launcher while this app is running. Closing it restores normal volume.",
   "author": "MPrash007",
@@ -13,6 +13,7 @@
     "test": "node --test"
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "koffi": "^3.3.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -47,6 +48,11 @@
         "nsis"
       ],
       "signAndEditExecutable": false
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "MPrash007",
+      "repo": "knob-mod"
     },
     "nsis": {
       "oneClick": true,

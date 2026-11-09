@@ -21,7 +21,9 @@ It works with any keyboard whose knob sends the normal volume keys: volume up, v
 
 Download the Windows setup from the [latest release](https://github.com/MPrash007/knob-mod/releases/latest).
 
-Run `Knob-Mod-Setup-0.1.0.exe`. It installs for the current user and adds a Start menu shortcut. Windows may show a SmartScreen warning because the installer is not signed. Choose **More info**, then **Run anyway**.
+Run `Knob-Mod-Setup-0.1.1.exe`. It installs for the current user and adds a Start menu shortcut. Windows may show a SmartScreen warning because the installer is not signed. Choose **More info**, then **Run anyway**.
+
+After this version, quit Knob mod when a newer release is published. The installed app checks GitHub and installs the update on quit. Choose **Restart to update** in the tray menu if you want it immediately.
 
 The ring icon sits in the hidden icons next to the clock. Right-click it and choose **Configure**.
 
