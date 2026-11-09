@@ -119,7 +119,20 @@ function normalizeSettings(raw) {
     invert: Boolean(base.invert),
     pressWhenClosed: base.pressWhenClosed === "mute" || knob.closedPress === "mute" ? "mute" : "open",
     wrap: base.wrap !== false,
-    openPosition: base.openPosition === "center" ? "center" : "cursor",
+    openPosition: [
+      "cursor",
+      "center",
+      "top-left",
+      "top-center",
+      "top-right",
+      "middle-left",
+      "middle-right",
+      "bottom-left",
+      "bottom-center",
+      "bottom-right",
+    ].includes(base.openPosition)
+      ? base.openPosition
+      : "cursor",
     launchTiming: base.launchTiming === "release" ? "release" : "press",
     animationMs: Math.round(clamp(base.animationMs, 40, 320, 160)),
     startWithWindows: Boolean(base.startWithWindows),

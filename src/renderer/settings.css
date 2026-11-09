@@ -419,6 +419,8 @@ textarea.in:focus {
   border: 1px solid #2a2d34;
   border-radius: 8px;
   padding: 4px;
+  max-height: 320px;
+  overflow: auto;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 

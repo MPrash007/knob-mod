@@ -1001,9 +1001,18 @@ function BehaviorPage({ settings, save, mac }) {
         <SettingRow title="Open position" sub="Where the dial appears">
           <MenuButton
             value={settings.openPosition}
+            width={168}
             options={[
               { value: "cursor", label: "At cursor" },
               { value: "center", label: "Screen center" },
+              { value: "top-left", label: "Top left" },
+              { value: "top-center", label: "Top center" },
+              { value: "top-right", label: "Top right" },
+              { value: "middle-left", label: "Left center" },
+              { value: "middle-right", label: "Right center" },
+              { value: "bottom-left", label: "Bottom left" },
+              { value: "bottom-center", label: "Bottom center" },
+              { value: "bottom-right", label: "Bottom right" },
             ]}
             onChange={(openPosition) => save({ ...settings, openPosition })}
           />

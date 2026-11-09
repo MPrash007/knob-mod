@@ -185,12 +185,20 @@ function placeOverlay() {
   const cursor = screen.getCursorScreenPoint();
   const display = screen.getDisplayNearestPoint(cursor);
   const area = display.workArea;
-  if (settings?.openPosition === "center") {
-    overlay.setPosition(Math.round(area.x + (area.width - size) / 2), Math.round(area.y + (area.height - size) / 2));
-    return;
+  const margin = 24;
+  const spot = settings?.openPosition || "cursor";
+  let left = cursor.x - size / 2;
+  let top = cursor.y - size / 2;
+  if (spot !== "cursor") {
+    const col = spot.endsWith("left") ? 0 : spot.endsWith("right") ? 2 : 1;
+    const row = spot.startsWith("top") ? 0 : spot.startsWith("bottom") ? 2 : 1;
+    const xs = [area.x + margin, area.x + (area.width - size) / 2, area.x + area.width - size - margin];
+    const ys = [area.y + margin, area.y + (area.height - size) / 2, area.y + area.height - size - margin];
+    left = xs[col];
+    top = ys[row];
   }
-  const left = Math.round(Math.min(Math.max(cursor.x - size / 2, area.x), area.x + area.width - size));
-  const top = Math.round(Math.min(Math.max(cursor.y - size / 2, area.y), area.y + area.height - size));
+  left = Math.round(Math.min(Math.max(left, area.x), area.x + area.width - size));
+  top = Math.round(Math.min(Math.max(top, area.y), area.y + area.height - size));
   overlay.setPosition(left, top);
 }
 
