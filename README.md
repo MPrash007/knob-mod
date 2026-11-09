@@ -1,51 +1,69 @@
-# Knob mod
+# Knob Mod
 
-A Windows tray app that borrows the volume knob on a keyboard such as the Kreo Hive 75 V2.
+Borrow your keyboard’s volume knob and turn it into an app launcher. Nothing is written to the keyboard. Quit the app, and the knob is a normal volume dial again.
 
-Nothing is written to the keyboard. Turning the knob changes the volume. Press the knob to open the dock, then turn to highlight an app and press again to launch it. After the dock closes, the knob is volume again. Quit the app, or choose **Pause knob control**, and the press also goes back to mute.
+<p align="center">
+  <img src="docs/images/dock.png" width="340" alt="The round dock with WhatsApp, Chrome, VS Code, Explorer, Terminal, and Camera">
+  <img src="docs/images/configure.png" width="720" alt="The Configure window, with the dial on the left and the selected app on the right">
+</p>
 
-## Download
+<p align="center">
+  <a href="https://github.com/MPrash007/knob-mod/releases/latest">Download for Windows</a>
+</p>
 
-A Windows installer is attached to the GitHub release:
+## What it does
 
-https://github.com/MPrash007/knob-mod/releases
+Press the knob. A glass dock opens at the cursor. Turn to highlight an app, then press again to launch it. Close the dock, or wait a moment, and turning the knob changes the volume once more.
 
-Run `Knob Mod Setup 0.1.0.exe`. It installs for the current user and adds a Start menu shortcut. Windows may show a SmartScreen warning because the installer is not signed. Choose **More info**, then **Run anyway**.
+It works with any keyboard whose knob sends the normal volume keys: volume up, volume down, and mute. It does not need to be a Kreo Hive 75 V2. A knob that only talks to the keyboard maker’s own software will not be seen.
 
-The ring icon appears in the hidden icons next to the clock. Right-click it and choose **Configure**.
+## Install
 
-A Mac installer has to be built on a Mac. Until then, clone this repo on the MacBook and run `npm install` then `npm start`.
+Download the Windows setup from the [latest release](https://github.com/MPrash007/knob-mod/releases/latest).
 
-## Run
+Run `Knob-Mod-Setup-0.1.0.exe`. It installs for the current user and adds a Start menu shortcut. Windows may show a SmartScreen warning because the installer is not signed. Choose **More info**, then **Run anyway**.
+
+The ring icon sits in the hidden icons next to the clock. Right-click it and choose **Configure**.
+
+## Use the knob
+
+| Action | Dock closed | Dock open |
+| --- | --- | --- |
+| Turn | Changes the system volume | Moves the highlight |
+| Press | Opens the dock | Launches the highlighted app |
+| Esc or idle | — | Closes the dock |
+
+Pause from the tray menu if you want the knob back without quitting.
+
+## Configure
+
+The settings window is the control panel for the dock.
+
+- Add, remove, and reorder apps, links, shortcuts, and scripts
+- Pick an app from the desktop and use that app’s own icon
+- Make the whole dock smaller or larger
+- Change the glass, icon shape, idle time, and turn direction
+- Save profiles, and switch them when another app is in front
+
+## Keyboards
+
+If turning the knob changes the volume before Knob Mod is running, this app can borrow it. While Knob Mod is running, those volume keys are used for the dock. Closing the app gives them back, including on another computer. The keyboard firmware is never changed.
+
+## Mac
+
+A Mac installer is not built here yet. On a MacBook, clone this repo, install the Xcode command line tools, then run `npm install` and `npm start`. The first launch asks for Accessibility permission. Allow Knob Mod, then start it again.
+
+With the dock closed, the knob should change the Mac volume. With the dock open, turning highlights an app and does not change the volume. Quit the app and the knob is a volume control again.
+
+## Develop
 
 ```powershell
 npm install
 npm start
 ```
 
-The first launch writes a menu to `%APPDATA%\knob-mod\menu.json`. Edit that file, then choose **Reload menu** in the tray icon. The prototype starts with WhatsApp, Chrome, VS Code, Explorer, Terminal, and Camera.
-
-WhatsApp uses the desktop app when its `whatsapp:` protocol is registered, otherwise WhatsApp Web.
-
-## Tray
-
-- Pause / Resume gives the knob back to Windows without quitting.
-- Reverse direction swaps clockwise and counterclockwise.
-- Test can open the menu without the knob.
-- Quit removes the hook. Volume works again immediately, including if the app crashes.
-
-## Mac
-
-The Windows hook is unchanged. On a Mac, the first start compiles `src/main/mac-hook.swift` with `swiftc` and asks for Accessibility permission. Allow Knob mod in System Settings, Privacy & Security, Accessibility, then start it again.
-
-1. `npm install` and `npm start`.
-2. With the dock closed, turning the knob changes the Mac volume.
-3. Press the knob. The dock opens, and turning no longer changes the volume.
-4. Press again. The highlighted app opens.
-5. Quit Knob mod. The knob is a normal volume control again.
-
-Choose a `.app` in Configure. A knob that does not send normal volume keys will not work, same as on Windows.
+`npm start` builds the dial, then opens the tray app. `npm test` runs the launcher and dial checks. `npm run dist` builds the Windows installer into `release/`.
 
 ## Limits
 
-This is a desktop launcher. Full-screen exclusive apps can ignore the overlay. If turning the knob still shows the Windows volume popup, the keyboard is not sending normal volume keys and the hook cannot see them — check `%APPDATA%\knob-mod\knob-mod.log`.
+Full-screen games can cover the dock. If the Windows volume popup still appears while the dock is open, the keyboard is not sending normal volume keys. The log is `%APPDATA%\knob-mod\knob-mod.log`.
