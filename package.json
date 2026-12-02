@@ -6,7 +6,7 @@
   "author": "MPrash007",
   "main": "src/main/index.js",
   "scripts": {
-    "start": "node scripts/build-ui.mjs && electron .",
+    "start": "node scripts/build-ui.mjs && node scripts/start.js",
     "ui": "vite",
     "ui:build": "node scripts/build-ui.mjs",
     "dist": "node scripts/build-ui.mjs && electron-builder --win nsis",

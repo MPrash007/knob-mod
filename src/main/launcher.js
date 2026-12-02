@@ -70,9 +70,11 @@ function planLaunch(item, deps = {}) {
 }
 
 function launchItem(item, deps = {}) {
-  if ((deps.platform || process.platform) === "darwin") {
+  const platform = deps.platform || process.platform;
+  if (platform === "darwin") {
     return require("./launcher-mac").launchItem(item, deps);
   }
+  if (platform === "linux") return require("./launcher-linux").launchLinuxItem(item, deps);
   const plan = planLaunch(item, deps);
   if (plan.type === "error") {
     const error = new Error(plan.message);

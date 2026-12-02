@@ -59,6 +59,7 @@ let frontWatchFailed = false;
 let guard = null;
 let lastEmit = { type: "", at: 0 };
 const msg = {};
+let switcher = null;
 
 function emit(event, extra = {}) {
   if (closed) return;
@@ -202,6 +203,7 @@ function shutdown(code = 0) {
   if (closed) return;
   closed = true;
   clearInterval(pump);
+  switcher?.close();
   unregisterRotateKeys();
   UnregisterHotKey(null, HOTKEY_MUTE);
   UnregisterHotKey(null, HOTKEY_ESCAPE);
@@ -223,6 +225,7 @@ const pump = setInterval(() => {
       emitKnob("volume-mute");
     } else if (id === HOTKEY_ESCAPE && menuOpen) emitKnob("escape");
   }
+  switcher?.flush();
   watchTick += 1;
   if (watchTick % 100 === 0) watchFront();
 }, 8);
@@ -240,6 +243,7 @@ process.stdin.on("data", (chunk) => {
       const command = JSON.parse(line);
       if (command.cmd === "pause") {
         paused = true;
+        switcher?.setPaused(true);
         menuOpen = false;
         unregisterRotateKeys();
         UnregisterHotKey(null, HOTKEY_MUTE);
@@ -248,6 +252,7 @@ process.stdin.on("data", (chunk) => {
       }
       if (command.cmd === "resume") {
         paused = false;
+        switcher?.setPaused(false);
         registerMuteKey();
         setNavigation(false);
       }
@@ -265,8 +270,16 @@ process.stdin.on("data", (chunk) => {
 
 process.on("SIGTERM", () => shutdown(0));
 process.on("SIGINT", () => shutdown(0));
+process.stdin.on("end", () => shutdown(0));
 
 registerMuteKey();
+try {
+  switcher = require("./hook-switch-windows").installSwitcher(
+    user32, kernel32, () => emit("switch-start"), (message) => emit("log", { message }),
+  );
+} catch (error) {
+  emit("log", { message: `app switching unavailable: ${error.message}` });
+}
 startGuard().then(() => {
   tellGuard("pause");
   emit("ready");

@@ -15,9 +15,10 @@ function createStudio(api) {
     ipcMain.handle("studio:get", () => api.snapshot());
     ipcMain.handle("studio:save", (_event, next) => api.save(next));
     ipcMain.handle("studio:pick-exe", async () => {
+      const linux = process.platform === "linux";
       const result = await dialog.showOpenDialog(parent(), {
         title: "Choose an app",
-        defaultPath: process.platform === "darwin" ? "/Applications" : app.getPath("desktop"),
+        defaultPath: process.platform === "darwin" ? "/Applications" : linux ? "/usr/share/applications" : app.getPath("desktop"),
         filters:
           process.platform === "darwin"
             ? [
@@ -25,7 +26,7 @@ function createStudio(api) {
                 { name: "All files", extensions: ["*"] },
               ]
             : [
-                { name: "Applications", extensions: ["lnk", "exe"] },
+                { name: "Applications", extensions: linux ? ["desktop", "AppImage"] : ["lnk", "exe"] },
                 { name: "All files", extensions: ["*"] },
               ],
         properties: process.platform === "darwin" ? ["openFile", "openDirectory"] : ["openFile"],

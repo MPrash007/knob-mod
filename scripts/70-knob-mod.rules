@@ -1,0 +1,3 @@
+# Give only the active local session access to the Kreo keyboard interfaces and uinput.
+SUBSYSTEM=="input", KERNEL=="event*", SYMLINK=="input/by-id/usb-Tecware_Alloy_75_Kreo_Hive_75-event-kbd|input/by-id/usb-Tecware_Alloy_75_Kreo_Hive_75-event-if01", TAG+="uaccess"
+SUBSYSTEM=="misc", KERNEL=="uinput", TAG+="uaccess"

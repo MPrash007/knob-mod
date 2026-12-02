@@ -1,6 +1,6 @@
 const { app, BrowserWindow, Menu, Notification, Tray, globalShortcut, nativeImage, screen, shell } = require("electron");
 const { autoUpdater } = require("electron-updater");
-const { spawn } = require("child_process");
+const { execFile, spawn } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 const { createController } = require("./controller");
@@ -11,6 +11,7 @@ const { loadMenu, saveMenu, updateSettings } = require("./store");
 const { normalizeSettings, syncActive } = require("./settings-model");
 const { createStudio } = require("./studio");
 
+const linux = process.platform === "linux";
 app.commandLine.appendSwitch("disable-http-cache");
 app.commandLine.appendSwitch("disable-gpu-shader-disk-cache");
 
@@ -54,9 +55,10 @@ function notify(body) {
 
 function loadSettings() {
   const defaults = JSON.parse(fs.readFileSync(path.join(__dirname, "../../default-menu.json"), "utf8"));
-  const loaded = loadMenu(app.getPath("userData"), defaults);
+  const adaptMenu = linux ? require("./launcher-linux").linuxMenu : (menu) => menu;
+  const loaded = loadMenu(app.getPath("userData"), adaptMenu(defaults));
   menuFile = loaded.file;
-  settings = normalizeSettings(loaded.menu);
+  settings = normalizeSettings(adaptMenu(loaded.menu));
   if (!controller) {
     controller = createController({
       itemCount: settings.items.length,
@@ -117,6 +119,14 @@ function iconFile(item) {
 
 async function fileIcon(file) {
   if (!file || !fs.existsSync(file)) return null;
+  if (linux && file.endsWith(".desktop")) {
+    return new Promise((resolve) => {
+      const helper = path.join(__dirname, "desktop-icon-linux.py");
+      execFile("/usr/bin/python3", [helper, file], { timeout: 3000 }, (error, png) => {
+        resolve(!error && png ? `data:image/png;base64,${png}` : null);
+      });
+    });
+  }
   const resolved = resolveShortcut(file);
   const sources = [resolved, file].filter((item, index, list) => item && list.indexOf(item) === index && fs.existsSync(item));
   for (const source of sources) {
@@ -131,18 +141,28 @@ async function fileIcon(file) {
 }
 
 async function refreshIcons() {
-  itemIcons = await Promise.all(
-    settings.items.map(async (item) => {
+  const items = settings.items;
+  const key = iconSignature(items);
+  const images = await Promise.all(
+    items.map(async (item) => {
       if (item.iconMode === "glyph") return null;
       if (item.iconMode === "upload" && item.iconImage) return item.iconImage;
       const grabbed = await fileIcon(iconFile(item));
       return grabbed || item.iconImage || null;
     }),
   );
+  if (iconSignature(settings.items) === key) itemIcons = images;
 }
 
 async function describeApp(file) {
   if (process.platform === "darwin") return require("./launcher-mac").describeApp(file, fileIcon);
+  if (linux) {
+    return {
+      name: path.basename(file, path.extname(file)),
+      icon: await fileIcon(file),
+      launch: { kind: "exe", candidates: [file] },
+    };
+  }
   const lower = String(file).toLowerCase();
   const resolved = lower.endsWith(".lnk") ? resolveShortcut(file) : file;
   const executable = resolved && fs.existsSync(resolved) && resolved.toLowerCase().endsWith(".exe") ? resolved : null;
@@ -253,6 +273,11 @@ function hideOverlay() {
   hideTimer = setTimeout(() => overlay?.hide(), 160);
 }
 
+function reportLaunchError(error) {
+  log(`launch failed: ${error.message}`);
+  notify(error.message);
+}
+
 function applyResult(result) {
   if (result?.action === "move" && settings.tickSound) tickNonce += 1;
   if (!result.handled || result.ignored) {
@@ -262,11 +287,10 @@ function applyResult(result) {
   if (result.action === "launch") {
     hideOverlay();
     try {
-      const plan = launchItem(settings.items[result.index], { hasProtocol: protocolRegistered });
+      const plan = launchItem(settings.items[result.index], { hasProtocol: protocolRegistered, onError: reportLaunchError });
       log(`launched ${settings.items[result.index].label} via ${plan.target}`);
     } catch (error) {
-      log(`launch failed: ${error.message}`);
-      notify(error.message);
+      reportLaunchError(error);
     }
     return;
   }
@@ -282,6 +306,10 @@ function onHookEvent(message) {
     hookReady = true;
     log("keyboard hook installed");
     syncCapture();
+    if (linux) {
+      hook?.send({ cmd: "menu", open: menuIsOpen });
+      if (paused) hook?.send({ cmd: "pause" });
+    }
     pushStatus();
     return;
   }
@@ -290,6 +318,8 @@ function onHookEvent(message) {
     return;
   }
   if (message.event === "error") {
+    hookReady = false;
+    pushStatus();
     log(message.message);
     notify("Could not install the keyboard hook. The knob is still a normal volume dial.");
     return;
@@ -301,6 +331,11 @@ function onHookEvent(message) {
   if (paused || gameHold) return;
   const now = Date.now();
   const type = message.event;
+  if (type === "switch-start") {
+    clearTimeout(pressTimer);
+    applyResult(controller.escape());
+    return;
+  }
   if (type === "volume-up" || type === "volume-down" || type === "volume-mute") log(`knob ${type}`);
   if (type === "escape") {
     clearTimeout(pressTimer);
@@ -368,6 +403,7 @@ function installHook() {
 function setPaused(next) {
   paused = next;
   controller.setPaused(next);
+  if (linux) clearTimeout(pressTimer);
   hideOverlay();
   hook?.send({ cmd: paused ? "pause" : "resume" });
   rebuildTray();
@@ -490,7 +526,7 @@ function createOverlay() {
 
 function applyController() {
   controller.setItemCount(settings.items.length);
-  controller.setPressWhenClosed(settings.knob?.closedPress === "mute" ? "mute" : "open");
+  controller.setPressWhenClosed(linux ? settings.pressWhenClosed : settings.knob?.closedPress === "mute" ? "mute" : "open");
   controller.setIdleMs(settings.idleMs);
   controller.setDebounceMs(settings.debounceMs);
   controller.setWrap(settings.wrap);
@@ -498,7 +534,26 @@ function applyController() {
 }
 
 function syncCapture() {
-  hook?.send({ cmd: "capture", on: settings.knob?.closedTurn !== "volume" });
+  const knob = settings.knob;
+  const on = knob.closedTurn !== "volume";
+  if (!linux) {
+    hook?.send({ cmd: "capture", on });
+    return;
+  }
+  hook?.send({
+    cmd: "capture",
+    bindings: {
+      closed: [
+        ...(on ? ["volume-up", "volume-down"] : []),
+        ...(settings.pressWhenClosed === "open" ? ["volume-mute"] : []),
+      ],
+      open: [
+        "volume-mute",
+        ...((settings.invert ? knob.openLeft : knob.openRight) !== "volume" ? ["volume-up"] : []),
+        ...((settings.invert ? knob.openRight : knob.openLeft) !== "volume" ? ["volume-down"] : []),
+      ],
+    },
+  });
 }
 
 function tryRegister(accel, fn) {
@@ -523,11 +578,10 @@ function launchIndex(index) {
   if (controller.getState().open) applyResult(controller.escape());
   else hideOverlay();
   try {
-    const plan = launchItem(settings.items[index], { hasProtocol: protocolRegistered });
+    const plan = launchItem(settings.items[index], { hasProtocol: protocolRegistered, onError: reportLaunchError });
     log(`launched ${settings.items[index].label} via ${plan.target || plan.type}`);
   } catch (error) {
-    log(`launch failed: ${error.message}`);
-    notify(error.message);
+    reportLaunchError(error);
   }
 }
 
@@ -554,6 +608,7 @@ function bindShortcuts() {
 }
 
 function syncLogin() {
+  if (linux) return;
   const args = app.isPackaged ? [] : [path.resolve(app.getAppPath())];
   app.setLoginItemSettings({
     openAtLogin: Boolean(settings.startWithWindows),
@@ -727,7 +782,10 @@ if (!gotLock) {
     studio = createStudio({
       snapshot,
       save: saveFromStudio,
-      testDial: () => showOverlay(),
+      testDial: () => {
+        if (linux && !controller.getState().open) applyResult(controller.press(Date.now()));
+        else showOverlay();
+      },
       describeApp,
       openPath: openKnown,
       iconData,
