@@ -121,7 +121,7 @@ async function fileIcon(file) {
   if (!file || !fs.existsSync(file)) return null;
   if (linux && file.endsWith(".desktop")) {
     return new Promise((resolve) => {
-      const helper = path.join(__dirname, "desktop-icon-linux.py");
+      const helper = require("./hook-linux").linuxHelperPath("desktop-icon-linux.py");
       execFile("/usr/bin/python3", [helper, file], { timeout: 3000 }, (error, png) => {
         resolve(!error && png ? `data:image/png;base64,${png}` : null);
       });
@@ -751,7 +751,7 @@ function onFront(message) {
 }
 
 function setupUpdates() {
-  if (!app.isPackaged) return;
+  if (!app.isPackaged || linux) return;
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.on("update-available", () => {

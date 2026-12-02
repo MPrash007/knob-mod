@@ -2,8 +2,12 @@ const { spawn } = require("child_process");
 const path = require("path");
 const { createInterface } = require("readline");
 
+function linuxHelperPath(file) {
+  return path.join(__dirname.replace(/([\\/])app\.asar([\\/])/, "$1app.asar.unpacked$2"), file);
+}
+
 function startLinuxHook(onEvent, log) {
-  const child = spawn("/usr/bin/python3", [path.join(__dirname, "hook-linux.py")], {
+  const child = spawn("/usr/bin/python3", [linuxHelperPath("hook-linux.py")], {
     stdio: ["pipe", "pipe", "pipe"],
   });
   let stopping = false;
@@ -48,4 +52,4 @@ function startLinuxHook(onEvent, log) {
   };
 }
 
-module.exports = { startLinuxHook };
+module.exports = { startLinuxHook, linuxHelperPath };

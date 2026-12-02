@@ -1,15 +1,17 @@
 {
   "name": "knob-mod",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Borrow a keyboard volume knob for an app launcher while this app is running. Closing it restores normal volume.",
   "author": "MPrash007",
+  "homepage": "https://github.com/MPrash007/knob-mod",
   "main": "src/main/index.js",
   "scripts": {
     "start": "node scripts/build-ui.mjs && node scripts/start.js",
     "ui": "vite",
     "ui:build": "node scripts/build-ui.mjs",
     "dist": "node scripts/build-ui.mjs && electron-builder --win nsis",
+    "dist:ubuntu": "node scripts/build-ui.mjs && electron-builder --linux deb --x64 --publish never",
     "test": "node --test"
   },
   "dependencies": {
@@ -49,12 +51,30 @@
       ],
       "signAndEditExecutable": false
     },
+    "linux": {
+      "target": ["deb"],
+      "category": "Utility",
+      "maintainer": "MPrash007 <MPrash007@users.noreply.github.com>",
+      "executableArgs": ["--ozone-platform=x11"]
+    },
+    "deb": {
+      "artifactName": "knob-mod_${version}_amd64.deb",
+      "fpm": [
+        "--depends", "python3-evdev",
+        "--depends", "python3-gi",
+        "--depends", "gir1.2-gtk-3.0",
+        "--depends", "xwayland",
+        "scripts/70-knob-mod.rules=/usr/lib/udev/rules.d/70-knob-mod.rules",
+        "scripts/knob-mod.conf=/usr/lib/modules-load.d/knob-mod.conf"
+      ]
+    },
     "publish": {
       "provider": "github",
       "owner": "MPrash007",
       "repo": "knob-mod"
     },
     "nsis": {
+      "artifactName": "Knob-Mod-Setup-${version}.${ext}",
       "oneClick": true,
       "perMachine": false,
       "allowToChangeInstallationDirectory": false,

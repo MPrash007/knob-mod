@@ -8,7 +8,7 @@ Borrow your keyboard’s volume knob and turn it into an app launcher. Nothing i
 </p>
 
 <p align="center">
-  <a href="https://github.com/MPrash007/knob-mod/releases/latest">Download for Windows</a>
+  <a href="https://github.com/MPrash007/knob-mod/releases/latest">Download for Windows or Ubuntu</a>
 </p>
 
 ## What it does
@@ -17,15 +17,25 @@ Press the knob. A glass dock opens at the cursor. Turn to highlight an app, then
 
 It works with any keyboard whose knob sends the normal volume keys: volume up, volume down, and mute. It does not need to be a Kreo Hive 75 V2. A knob that only talks to the keyboard maker’s own software will not be seen.
 
-## Install
+## Download and install
 
-Download the Windows setup from the [latest release](https://github.com/MPrash007/knob-mod/releases/latest).
+Get the installer for your system from the [latest GitHub release](https://github.com/MPrash007/knob-mod/releases/latest). GitHub asks you to sign in with an account that has access to the repository.
 
-Run `Knob-Mod-Setup-0.1.1.exe`. It installs for the current user and adds a Start menu shortcut. Windows may show a SmartScreen warning because the installer is not signed. Choose **More info**, then **Run anyway**.
+### Windows (64-bit)
 
-After this version, quit Knob mod when a newer release is published. The installed app checks GitHub and installs the update on quit. Choose **Restart to update** in the tray menu if you want it immediately.
+Download and run `Knob-Mod-Setup-0.1.2.exe`. It installs for the current user and adds a Start menu shortcut. The installer is unsigned, so Windows may show a SmartScreen prompt. To continue, choose **More info**, then **Run anyway**.
 
-The ring icon sits in the hidden icons next to the clock. Right-click it and choose **Configure**.
+Open Knob Mod from the Start menu. The ring icon may be in the hidden tray icons next to the clock. Right-click it and choose **Configure**.
+
+### Ubuntu Desktop (64-bit Intel/AMD)
+
+Download `knob-mod_0.1.2_amd64.deb` and open it with your software installer. If the software installer doesn't handle downloaded `.deb` files, open a terminal in the download folder and run:
+
+```bash
+sudo apt install ./knob-mod_0.1.2_amd64.deb
+```
+
+Reboot once after the first install to load the Kreo Hive 75 input permissions, then open **Knob Mod** from the app menu. Find **Configure** under the ring icon in the top bar. Node.js and a source checkout are not required. For an update, quit Knob Mod before installing the newer package.
 
 ## Use the knob
 
@@ -59,7 +69,7 @@ A Mac installer is not built here yet. On a MacBook, clone this repo, install th
 
 With the dock closed, the knob should change the Mac volume. With the dock open, turning highlights an app and does not change the volume. Quit the app and the knob is a volume control again.
 
-## Ubuntu
+## Ubuntu from source
 
 Run from source with Node.js 22.12 or newer. The app uses XWayland on a GNOME Wayland session so the dock can open at the cursor.
 
@@ -93,7 +103,7 @@ npm install
 npm start
 ```
 
-`npm start` builds the dial, then opens the tray app. `npm test` runs the launcher and dial checks. `npm run dist` builds the Windows installer into `release/`.
+`npm start` builds the dial, then opens the tray app. `npm test` runs the project tests. `npm run dist` builds the Windows installer, and `npm run dist:ubuntu` builds the Ubuntu `.deb` on Linux. Both write to `release/`.
 
 ## Limits
 

@@ -1,0 +1,37 @@
+name: Build Windows installer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist -- --x64 --publish never
+      - name: Check installer contents
+        shell: pwsh
+        run: |
+          if (!(Test-Path 'release/win-unpacked/resources/app.asar.unpacked/node_modules/@koromix/koffi-win32-x64')) {
+            throw 'The Windows native keyboard module is missing'
+          }
+          foreach ($pattern in @('release/Knob-Mod-Setup-*.exe', 'release/Knob-Mod-Setup-*.exe.blockmap', 'release/latest.yml')) {
+            if (!(Test-Path $pattern)) { throw "Missing release asset: $pattern" }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          if-no-files-found: error
+          path: |
+            release/Knob-Mod-Setup-*.exe
+            release/Knob-Mod-Setup-*.exe.blockmap
+            release/latest.yml
