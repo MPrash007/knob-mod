@@ -4,3 +4,5 @@ bin/
 release/
 *.log
 *.err
+/prototype/tauri/target/
+/prototype/tauri/gen/

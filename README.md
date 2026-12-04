@@ -21,6 +21,8 @@ It works with any keyboard whose knob sends the normal volume keys: volume up, v
 
 Get the installer for your system from the [latest GitHub release](https://github.com/MPrash007/knob-mod/releases/latest). GitHub asks you to sign in with an account that has access to the repository.
 
+Want to try the lower-memory Rust + Tauri build? Download the [Ubuntu Tauri beta](https://github.com/MPrash007/knob-mod/releases/tag/v0.2.0-beta.1) or read the [migration write-up](docs/rust-tauri-migration.md). The stable Windows and Ubuntu downloads above still use Electron.
+
 ### Windows (64-bit)
 
 Download and run `Knob-Mod-Setup-0.1.2.exe`. It installs for the current user and adds a Start menu shortcut. The installer is unsigned, so Windows may show a SmartScreen prompt. To continue, choose **More info**, then **Run anyway**.

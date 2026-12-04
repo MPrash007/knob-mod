@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Knob Mod Tauri",
+  "version": "0.2.0-beta.1",
+  "identifier": "com.knobmod.tauri",
+  "build": {
+    "frontendDist": "dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["icons/icon.png", "icons/icon.ico"],
+    "publisher": "Knob Mod",
+    "category": "Utility",
+    "shortDescription": "Use a keyboard volume knob as an app launcher"
+  }
+}

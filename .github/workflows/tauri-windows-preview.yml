@@ -1,0 +1,28 @@
+name: Build Tauri Windows preview
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+      - run: rustup update stable
+      - run: npm ci
+      - run: npm run prototype:ui
+      - run: cargo +stable test --locked --manifest-path prototype/tauri/Cargo.toml
+      - run: npx --yes @tauri-apps/cli@2.13.0 build --bundles nsis
+        working-directory: prototype/tauri
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tauri-windows-preview
+          if-no-files-found: error
+          path: prototype/tauri/target/release/bundle/nsis/*-setup.exe

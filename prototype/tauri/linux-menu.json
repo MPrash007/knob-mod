@@ -1,0 +1,10 @@
+{
+  "items": [
+    {"label":"WhatsApp","icon":"chat","launch":{"kind":"shell","target":"https://web.whatsapp.com"}},
+    {"label":"Chrome","icon":"language","launch":{"kind":"exe","candidates":["/usr/share/applications/google-chrome.desktop","/usr/bin/google-chrome"],"fallback":"https://www.google.com"}},
+    {"label":"VS Code","icon":"code","launch":{"kind":"exe","candidates":["/usr/share/applications/com.microsoft.VSCode.desktop","/usr/bin/code","/snap/bin/code"]}},
+    {"label":"Explorer","icon":"folder","launch":{"kind":"exe","candidates":["/usr/share/applications/org.gnome.Nautilus.desktop"],"fallback":"%HOME%"}},
+    {"label":"Terminal","icon":"terminal","launch":{"kind":"exe","candidates":["/usr/bin/xdg-terminal-exec","/usr/bin/ptyxis","/usr/bin/gnome-terminal"]}},
+    {"label":"Camera","icon":"camera","launch":{"kind":"exe","candidates":["/usr/share/applications/org.gnome.Snapshot.desktop","/usr/bin/cheese"]}}
+  ]
+}

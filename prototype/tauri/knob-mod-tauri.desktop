@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name={{name}}
+Comment=Use a keyboard volume knob as an app launcher
+Exec=env GDK_BACKEND=x11 {{exec}}{{exec_arg}}
+Icon={{icon}}
+Terminal=false
+Categories=Utility;

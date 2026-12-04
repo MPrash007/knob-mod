@@ -10,6 +10,8 @@
     "start": "node scripts/build-ui.mjs && node scripts/start.js",
     "ui": "vite",
     "ui:build": "node scripts/build-ui.mjs",
+    "prototype:ui": "vite build --config prototype/tauri/vite.config.mjs",
+    "prototype:deb": "npm run prototype:ui && cd prototype/tauri && npx --yes @tauri-apps/cli@2.13.0 build --bundles deb",
     "dist": "node scripts/build-ui.mjs && electron-builder --win nsis",
     "dist:ubuntu": "node scripts/build-ui.mjs && electron-builder --linux deb --x64 --publish never",
     "test": "node --test"

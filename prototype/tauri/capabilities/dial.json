@@ -1,0 +1,5 @@
+{
+  "identifier": "dial",
+  "windows": ["dial", "configure"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+}

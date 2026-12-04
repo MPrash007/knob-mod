@@ -1,0 +1,16 @@
+{
+  "bundle": {
+    "active": true,
+    "targets": ["deb"],
+    "linux": {
+      "deb": {
+        "desktopTemplate": "knob-mod-tauri.desktop",
+        "depends": ["python3-evdev", "python3-gi", "gir1.2-gtk-3.0", "xwayland"],
+        "files": {
+          "/usr/lib/udev/rules.d/71-knob-mod-tauri.rules": "../../scripts/70-knob-mod.rules",
+          "/usr/lib/modules-load.d/knob-mod-tauri.conf": "../../scripts/knob-mod.conf"
+        }
+      }
+    }
+  }
+}
