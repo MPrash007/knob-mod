@@ -644,6 +644,7 @@ function snapshot() {
       misses: shortcutMisses,
       gameHold,
       platform: process.platform,
+      version: app.getVersion(),
     },
   };
 }

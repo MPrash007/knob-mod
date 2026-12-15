@@ -114,6 +114,7 @@ impl Dial {
         json!({
             "hook": self.hook, "lastTurn": self.direction, "paused": self.paused,
             "frontApp": self.front_app, "gameHold": self.game_hold, "misses": self.misses,
+            "version": env!("CARGO_PKG_VERSION"),
             "platform": if cfg!(windows) { "win32" } else if cfg!(target_os = "macos") { "darwin" } else { "linux" },
         })
     }

@@ -541,7 +541,7 @@ function App() {
             )}
             {page === "behavior" && <BehaviorPage settings={settings} save={save} mac={status.platform === "darwin"} />}
             {page === "knob" && <KnobPage settings={settings} status={status} save={save} onTest={() => window.studio.testDial()} />}
-            {page === "about" && <AboutPage mac={status.platform === "darwin"} />}
+            {page === "about" && <AboutPage mac={status.platform === "darwin"} version={status.version} />}
             {page === "profiles" && (
               <ProfilesPage settings={settings} save={save} activate={activate} images={images} />
             )}
@@ -1158,13 +1158,13 @@ function KnobRow({ label, hint, value, options, onChange, last }) {
   );
 }
 
-function AboutPage({ mac }) {
+function AboutPage({ mac, version }) {
   return (
     <>
       <PageHead title="About" sub="The knob stays a volume dial until this app is running." />
       <div className="cd">
         <div style={{ fontWeight: 600, marginBottom: 8 }}>Knob Mod</div>
-        <div className="muted">Version 0.1.0</div>
+        {version && <div className="muted">Version {version}</div>}
         <p style={{ margin: "12px 0", lineHeight: 1.5 }}>
           While Knob Mod is open, pressing the knob shows the dial and turning it highlights an app. Closing or quitting the app gives the knob back. Nothing is written to the keyboard, so it still changes volume on another computer.
         </p>
