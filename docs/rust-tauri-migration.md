@@ -31,7 +31,7 @@ Memory is proportional set size (PSS) across the app and its child processes. In
 
 ## Install and roll back
 
-1. Download the `.deb` from the [Ubuntu beta release](https://github.com/MPrash007/knob-mod/releases/tag/v0.2.0-beta.1). GitHub requires access to the private repository.
+1. Download the `.deb` from the [Ubuntu beta release](https://github.com/MPrash007/knob-mod/releases/tag/v0.2.0-beta.1).
 2. Quit Electron before running Tauri with the physical keyboard. Install the `.deb` using your Ubuntu package installer, then open **Knob Mod Tauri** from the app menu. Reboot after the first install if the keyboard permissions are not yet active.
 3. Use **Configure** in the tray to check the imported menu. On Ubuntu, the Tauri copy and log are in `~/.config/com.knobmod.tauri/`; the existing Electron settings remain in `~/.config/knob-mod/`.
 4. To switch back, quit Tauri and reopen Electron. Settings edited in Tauri are stored separately and do not sync back.

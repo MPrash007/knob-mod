@@ -19,9 +19,9 @@ It works with any keyboard whose knob sends the normal volume keys: volume up, v
 
 ## Download and install
 
-Get the installer for your system from the [latest GitHub release](https://github.com/MPrash007/knob-mod/releases/latest). GitHub asks you to sign in with an account that has access to the repository.
+Get the stable Electron installer for your system from the [latest GitHub release](https://github.com/MPrash007/knob-mod/releases/latest).
 
-Want to try the lower-memory Rust + Tauri build? Download the [Ubuntu Tauri beta](https://github.com/MPrash007/knob-mod/releases/tag/v0.2.0-beta.1) or read the [migration write-up](docs/rust-tauri-migration.md). The stable Windows and Ubuntu downloads above still use Electron.
+Try the Rust + Tauri preview for [Windows x64 (Beta 2)](https://github.com/MPrash007/knob-mod/releases/tag/v0.2.0-beta.2) or [Ubuntu (Beta 1)](https://github.com/MPrash007/knob-mod/releases/tag/v0.2.0-beta.1). See the [migration write-up](docs/rust-tauri-migration.md) for details.
 
 ### Windows (64-bit)
 
