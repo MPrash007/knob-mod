@@ -231,6 +231,7 @@ fn open(app: &AppHandle, dial: &mut Dial) -> tauri::Result<()> {
                     .focusable(false)
                     .resizable(false)
                     .decorations(false)
+                    .shadow(false)
                     .transparent(true)
                     .always_on_top(true)
                     .skip_taskbar(true)
