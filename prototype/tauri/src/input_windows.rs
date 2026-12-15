@@ -250,10 +250,11 @@ unsafe extern "system" fn front_event(
 unsafe extern "system" fn keyboard(code: i32, message: WPARAM, data: LPARAM) -> LRESULT {
     if code == 0 {
         let event = unsafe { &*(data as *const KBDLLHOOKSTRUCT) };
-        if event.flags & LLKHF_INJECTED == 0 {
+        let key = event.vkCode as u16;
+        if accepts_key_event(key, event.flags) {
             let swallowed = HOST.with_borrow_mut(|host| {
                 let Some(host) = host else { return false };
-                let consumed = host.key(event.vkCode as u16, event.flags & LLKHF_UP == 0);
+                let consumed = host.key(key, event.flags & LLKHF_UP == 0);
                 if !host.outgoing.is_empty() {
                     unsafe { PostThreadMessageW(GetCurrentThreadId(), FLUSH, 0, 0) };
                 }
@@ -265,6 +266,12 @@ unsafe extern "system" fn keyboard(code: i32, message: WPARAM, data: LPARAM) -> 
         }
     }
     unsafe { CallNextHookEx(null_mut(), code, message, data) }
+}
+
+fn accepts_key_event(key: u16, flags: u32) -> bool {
+    // Some keyboards deliver their knob events as injected media keys.
+    // The switcher's own synthetic modifiers, Tab and Escape must pass through.
+    flags & LLKHF_INJECTED == 0 || matches!(key, MUTE | UP | DOWN)
 }
 
 fn inject(keys: Vec<(u16, bool)>) -> bool {
@@ -423,4 +430,21 @@ pub fn start(app: AppHandle) -> io::Result<()> {
     });
     post(&app, Action::InputReady(true));
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn injected_media_keys_are_routed_without_recapturing_switcher_keys() {
+        for key in [MUTE, UP, DOWN] {
+            assert!(accepts_key_event(key, LLKHF_INJECTED));
+            assert!(accepts_key_event(key, LLKHF_INJECTED | LLKHF_UP));
+        }
+        for key in [ALT, SHIFT, TAB, ESCAPE, CTRL[0], CTRL[1]] {
+            assert!(!accepts_key_event(key, LLKHF_INJECTED));
+            assert!(accepts_key_event(key, 0));
+        }
+    }
 }
